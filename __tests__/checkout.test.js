@@ -20,7 +20,8 @@ it("checks the order before paying", () => {
   const ok = { restaurant, items, name: "Ann", phone: "07700 900123" };
   expect(checkoutProblem(ok)).toBeNull();
   expect(checkoutProblem({ ...ok, items: [] })).toMatch(/empty/);
-  expect(checkoutProblem({ ...ok, items: [{ ...items[0], price: 2, qty: 1 }] })).toMatch(/minimum order is £5.00/);
+  // The minimum order is for delivery only; app orders are collection, so a £2 basket is fine.
+  expect(checkoutProblem({ ...ok, items: [{ ...items[0], price: 2, qty: 1 }] })).toBeNull();
   expect(checkoutProblem({ ...ok, name: " " })).toMatch(/name/);
   // Paused in the MenuDock admin console: the server would refuse, so say so first.
   expect(checkoutProblem({ ...ok, restaurant: { ...restaurant, name: "Taco Monster", status: "paused" } })).toBe("Taco Monster isn't taking orders right now.");
