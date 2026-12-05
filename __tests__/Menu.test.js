@@ -103,3 +103,15 @@ it("if the browser was closed, checks whether the payment went through", async (
   await fireEvent.press(screen.getByText("Pay £6.50"));
   await waitFor(() => expect(onOpenOrder).toHaveBeenCalledWith("cs_3"));
 });
+
+it("a paused restaurant says so up front, and nothing can be added", async () => {
+  restaurant.status = "paused";
+  try {
+    await renderMenu();
+    expect(screen.getByText("Taco Monster isn't taking orders right now. You can still browse the menu.")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Add Burrito"));
+    expect(screen.queryByText("Checkout")).toBeNull(); // nothing went in the basket
+  } finally {
+    delete restaurant.status;
+  }
+});

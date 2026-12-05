@@ -23,6 +23,9 @@ it("checks the order before paying", () => {
   // The minimum order is for delivery only; app orders are collection, so a £2 basket is fine.
   expect(checkoutProblem({ ...ok, items: [{ ...items[0], price: 2, qty: 1 }] })).toBeNull();
   expect(checkoutProblem({ ...ok, name: " " })).toMatch(/name/);
+  // Paused in the MenuDock admin console: the server would refuse, so say so first.
+  expect(checkoutProblem({ ...ok, restaurant: { ...restaurant, name: "Taco Monster", status: "paused" } })).toBe("Taco Monster isn't taking orders right now.");
+  expect(checkoutProblem({ ...ok, restaurant: { ...restaurant, status: "active" } })).toBeNull();
   expect(checkoutProblem({ ...ok, phone: "123" })).toMatch(/phone/);
   expect(checkoutProblem({ ...ok, restaurant: { ordering: { orderTypes: ["Delivery"] } } })).toMatch(/only takes delivery/);
 });
