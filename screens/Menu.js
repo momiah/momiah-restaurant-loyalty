@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import { needsOptions, useCart } from "../context/CartContext";
 import { gbp } from "../lib/format";
 import { nextReward, pointsForAmount } from "../lib/points";
-import { checkoutProblem, startCheckout, waitForPayment } from "../lib/checkout";
+import { checkoutProblem, isTakingOrders, startCheckout, waitForPayment } from "../lib/checkout";
 import VerifyEmailBanner from "../components/VerifyEmailBanner";
 import ItemOptions from "../components/ItemOptions";
 
@@ -26,6 +26,7 @@ export default function Menu({ onMenu, onOpenOrder }) {
   const points = profile?.points || 0;
   const next = useMemo(() => nextReward(points), [points]);
   const active = menu[cat] || menu[0];
+  const takingOrders = isTakingOrders(restaurant);
 
   const openCheckout = () => {
     setName((n) => n || profile?.name || user?.displayName || "");
@@ -33,7 +34,11 @@ export default function Menu({ onMenu, onOpenOrder }) {
   };
   const problem = checkoutProblem({ restaurant, items: cart, name, phone });
 
-  const addItem = (item) => (needsOptions(item) ? setOptionsFor(item) : add(item));
+  const addItem = (item) => {
+    if (!takingOrders) return;
+    if (needsOptions(item)) setOptionsFor(item);
+    else add(item);
+  };
 
   // Pays through Stripe, then comes straight back here and opens the order's live
   // tracking. Points are added by the server once the payment is confirmed.
@@ -68,6 +73,11 @@ export default function Menu({ onMenu, onOpenOrder }) {
       <Body contentContainerStyle={{ padding: 16, paddingBottom: count > 0 ? 90 : 24 }}>
         <VerifyEmailBanner />
         <PointsCard points={points} next={next} />
+        {!takingOrders && (
+          <Paused accessibilityRole="alert">
+            <PausedTxt>{restaurant?.name || "This restaurant"} isn't taking orders right now. You can still browse the menu.</PausedTxt>
+          </Paused>
+        )}
 
         <SecTitle>Menu</SecTitle>
         <Chips horizontal showsHorizontalScrollIndicator={false}>
@@ -86,7 +96,7 @@ export default function Menu({ onMenu, onOpenOrder }) {
               {it.description ? <ItDesc numberOfLines={1}>{it.description}</ItDesc> : null}
               <ItPrice>{gbp(it.price)} <ItPts>· +{pointsForAmount(it.price, restaurant)} pts</ItPts></ItPrice>
             </ItMain>
-            <Add onPress={() => addItem(it)} accessibilityLabel={`Add ${it.name}`}><AddTxt>+</AddTxt></Add>
+            <Add onPress={() => addItem(it)} disabled={!takingOrders} style={takingOrders ? null : { opacity: 0.35 }} accessibilityLabel={`Add ${it.name}`}><AddTxt>+</AddTxt></Add>
           </Item>
         ))}
         {menu.length === 0 && <Empty>No menu items yet.</Empty>}
@@ -165,6 +175,8 @@ const ItPrice = styled.Text(({ theme }) => ({ fontWeight: "800", fontSize: 14, c
 const ItPts = styled.Text(({ theme }) => ({ color: theme.colors.accent, fontWeight: "700", fontSize: 12 }));
 const Add = styled.TouchableOpacity(({ theme }) => ({ width: 34, height: 34, borderRadius: 11, backgroundColor: theme.colors.primary, alignItems: "center", justifyContent: "center" }));
 const AddTxt = styled.Text(({ theme }) => ({ color: theme.colors.onBrand, fontSize: 20, fontWeight: "700", lineHeight: 24 }));
+const Paused = styled.View({ backgroundColor: "#FFF4E5", borderColor: "#F2C27B", borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 12 });
+const PausedTxt = styled.Text({ color: "#5C3B00", fontWeight: "700" });
 const Empty = styled.Text(({ theme }) => ({ color: theme.colors.faint, textAlign: "center", marginTop: 30 }));
 const OrderBar = styled.TouchableOpacity(({ theme }) => ({ position: "absolute", left: 16, right: 16, bottom: 16, backgroundColor: theme.colors.primary, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }));
 const OrderTxt = styled.Text(({ theme }) => ({ color: theme.colors.onBrand, fontWeight: "800", fontSize: 16 }));
