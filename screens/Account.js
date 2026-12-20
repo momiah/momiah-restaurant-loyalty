@@ -1,12 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
-import { db } from "../config/firebase";
+import React, { useMemo } from "react";
 import VerifyEmailBanner from "../components/VerifyEmailBanner";
 import styled from "styled-components/native";
 import Header from "../components/Header";
 import { useAuth } from "../context/AuthContext";
 import { useRestaurant } from "../context/RestaurantContext";
 import { num } from "../lib/format";
+import { usePointsHistory } from "../lib/pointsHistory";
 import { REWARD_TIERS, nextReward, pointsPerPound } from "../lib/points";
 
 export default function Account({ onMenu }) {
@@ -80,21 +79,6 @@ export default function Account({ onMenu }) {
       </Body>
     </Wrap>
   );
-}
-
-// Latest earnings, newest first; written by the server, so read-only here.
-function usePointsHistory(restaurantId, uid) {
-  const [entries, setEntries] = useState([]);
-  useEffect(() => {
-    if (!restaurantId || !uid) return undefined;
-    const q = query(
-      collection(db, "restaurants", restaurantId, "customers", uid, "pointsHistory"),
-      orderBy("createdAt", "desc"),
-      limit(20)
-    );
-    return onSnapshot(q, (snap) => setEntries(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), () => setEntries([]));
-  }, [restaurantId, uid]);
-  return entries;
 }
 
 const Wrap = styled.View(({ theme }) => ({ flex: 1, backgroundColor: theme.colors.bg }));
