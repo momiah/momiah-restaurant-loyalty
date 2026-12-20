@@ -60,8 +60,8 @@ function loadRestaurant(slug) {
   for (const key of ["primary", "background"]) {
     if (!HEX.test(colors[key] || "")) fail(slug, `"colors.${key}" must be a colour like #ffc800.`);
   }
-  if (colors.splashBackground && !HEX.test(colors.splashBackground)) {
-    fail(slug, `"colors.splashBackground" must be a colour like #1d1f20.`);
+  for (const key of ["splashBackground", "iconBackground"]) {
+    if (colors[key] && !HEX.test(colors[key])) fail(slug, `"colors.${key}" must be a colour like #1d1f20.`);
   }
   return r;
 }
@@ -101,13 +101,13 @@ function expoConfig(r) {
     },
     android: {
       package: storeId,
-      ...(adaptive ? { adaptiveIcon: { foregroundImage: adaptive, backgroundColor: r.colors.background } } : {}),
+      ...(adaptive ? { adaptiveIcon: { foregroundImage: adaptive, backgroundColor: r.colors.iconBackground || r.colors.background } } : {}),
     },
     web: { bundler: "metro" },
     plugins: [
       "expo-status-bar",
       ...(splash
-        ? [["expo-splash-screen", { image: splash, imageWidth: 200, backgroundColor: r.colors.splashBackground || r.colors.primary }]]
+        ? [["expo-splash-screen", { image: splash, imageWidth: 260, backgroundColor: r.colors.splashBackground || r.colors.primary }]]
         : []),
     ],
     extra: {

@@ -22,7 +22,7 @@ Built with Expo (React Native) + Firebase, on the shared **menudock-platform** p
 One codebase, one app per restaurant. Each restaurant has a folder in `restaurants/`:
 
 ```
-restaurants/taco-monster/restaurant.json   name, appId, version, colours, EAS project
+restaurants/taco-monster/restaurant.json   name, appId, version, colours (brand, splash, icon background), EAS project
 restaurants/taco-monster/assets/           icon.png, adaptive-icon.png, splash.png
 ```
 
