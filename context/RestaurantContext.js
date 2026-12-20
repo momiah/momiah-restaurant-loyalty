@@ -1,13 +1,17 @@
-// Resolves which restaurant this app build is branded for (EXPO_PUBLIC_RESTAURANT_SLUG)
-// and loads its record + menu from the shared platform project. Each client gets their
+// Resolves which restaurant this app build is branded for and loads its record + menu from the shared platform project. Each client gets their
 // own app build with their slug, so the app theme/menu is theirs.
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import Constants from "expo-constants";
 import { db } from "../config/firebase";
 
 const RestaurantContext = createContext(null);
 
-const SLUG = process.env.EXPO_PUBLIC_RESTAURANT_SLUG || "taco-monster";
+// Baked into the build by app.config.js (from restaurants/<slug>/); the env var is a
+// fallback for running against a different restaurant locally.
+export const restaurantSlug = () =>
+  Constants.expoConfig?.extra?.restaurantSlug || process.env.EXPO_PUBLIC_RESTAURANT_SLUG || "taco-monster";
+const SLUG = restaurantSlug();
 
 export function RestaurantProvider({ children }) {
   const [state, setState] = useState({ restaurant: null, menu: [], loading: true, error: null });

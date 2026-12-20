@@ -19,8 +19,26 @@ Built with Expo (React Native) + Firebase, on the shared **menudock-platform** p
 - The real **loyalty points system**: earn rates, tiers, redemption, expiry.
 
 ## Which restaurant does a build serve?
-Set `EXPO_PUBLIC_RESTAURANT_SLUG` per client build (see `.env.example`). The app resolves
-that slug to a `restaurants/{id}` record and themes itself from it.
+One codebase, one app per restaurant. Each restaurant has a folder in `restaurants/`:
+
+```
+restaurants/taco-monster/restaurant.json   name, appId, version, colours, EAS project
+restaurants/taco-monster/assets/           icon.png, adaptive-icon.png, splash.png
+```
+
+`app.config.js` picks the folder from `APP_RESTAURANT` and builds the Expo config from it:
+app name, icon and splash, store id `app.menudock.<appId>` (Android package and iOS
+bundle id), deep-link scheme `menudock-<slug>` (the checkout server only accepts
+schemes starting with `menudock`), and the slug baked into the build. At run time the
+app resolves that slug to its `restaurants/{id}` record and themes itself from it.
+
+**Adding a restaurant** is config only:
+1. Copy `restaurants/taco-monster/` to `restaurants/<slug>/` (the slug must match the
+   restaurant's `slug` in Firestore) and edit `restaurant.json` and the assets.
+2. Add its build profiles to `eas.json`.
+3. `npx jest` checks the new config (ids unique, scheme accepted by checkout, etc.).
+
+Store ids can never change once an app is uploaded, so pick `appId` carefully.
 
 ## Data model (per restaurant, scoped)
 ```
@@ -31,7 +49,7 @@ restaurants/{id}/offers/{offerId}           ← Phase 2
 
 ## Run locally
 ```bash
-cp .env.example .env     # set EXPO_PUBLIC_RESTAURANT_SLUG + Firebase (defaults to menudock-platform)
+cp .env.example .env     # set APP_RESTAURANT + Firebase (defaults to menudock-platform)
 npm install
 npm start                # Expo dev server; press w for web, or scan for a device
 ```

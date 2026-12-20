@@ -30,7 +30,7 @@ jest.mock("../lib/checkout", () => ({
 }));
 jest.mock("../config/firebase", () => ({ db: {} }));
 jest.mock("expo-web-browser", () => ({ openAuthSessionAsync: jest.fn() }));
-jest.mock("expo-linking", () => ({ createURL: () => "menudock-loyalty://checkout", parse: () => ({}) }));
+jest.mock("expo-linking", () => ({ createURL: () => "menudock-taco-monster://checkout", parse: () => ({}) }));
 
 const onOpenOrder = jest.fn();
 const renderMenu = () =>

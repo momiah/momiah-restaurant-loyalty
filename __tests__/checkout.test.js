@@ -3,8 +3,8 @@ import { checkoutProblem, startCheckout, waitForPayment, FUNCTIONS_URL } from ".
 
 jest.mock("expo-web-browser", () => ({ openAuthSessionAsync: jest.fn() }));
 jest.mock("expo-linking", () => ({
-  createURL: (path) => `menudock-loyalty://${path}`,
-  parse: (url) => ({ queryParams: Object.fromEntries(new URL(url.replace("menudock-loyalty://", "https://x/")).searchParams) }),
+  createURL: (path) => `menudock-taco-monster://${path}`,
+  parse: (url) => ({ queryParams: Object.fromEntries(new URL(url.replace("menudock-taco-monster://", "https://x/")).searchParams) }),
 }));
 jest.mock("firebase/firestore", () => ({ doc: (_db, ...path) => path.join("/"), getDoc: jest.fn() }));
 jest.mock("../config/firebase", () => ({ db: {} }));
@@ -31,7 +31,7 @@ it("checks the order before paying", () => {
 });
 
 it("sends what the customer wants (no prices) as the signed-in member, and returns to the app", async () => {
-  WebBrowser.openAuthSessionAsync.mockResolvedValue({ type: "success", url: "menudock-loyalty://checkout?orderId=cs_1&result=success" });
+  WebBrowser.openAuthSessionAsync.mockResolvedValue({ type: "success", url: "menudock-taco-monster://checkout?orderId=cs_1&result=success" });
   const fetchImpl = okFetch();
   const res = await startCheckout({ restaurant, user, items, name: " Ann ", phone: "07700900123", fetchImpl });
 
@@ -44,14 +44,14 @@ it("sends what the customer wants (no prices) as the signed-in member, and retur
     orderType: "Collection",
     cartItems: [{ name: "Soft Taco", quantity: 3, extras: ["Sour Cream"], protein: "Beef", secondProtein: null, thirdProtein: null }],
     customer: { name: "Ann", contactNumber: "07700900123" },
-    appReturnUrl: "menudock-loyalty://checkout",
+    appReturnUrl: "menudock-taco-monster://checkout",
   });
   expect(init.body).not.toContain("2.55"); // prices come from the server's menu
-  expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith("https://checkout.stripe.com/x", "menudock-loyalty://checkout");
+  expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith("https://checkout.stripe.com/x", "menudock-taco-monster://checkout");
 });
 
 it("reports a cancelled or closed payment", async () => {
-  WebBrowser.openAuthSessionAsync.mockResolvedValueOnce({ type: "success", url: "menudock-loyalty://checkout?orderId=cs_1&result=cancel" });
+  WebBrowser.openAuthSessionAsync.mockResolvedValueOnce({ type: "success", url: "menudock-taco-monster://checkout?orderId=cs_1&result=cancel" });
   expect(await startCheckout({ restaurant, user, items, name: "Ann", phone: "07700900123", fetchImpl: okFetch() })).toEqual({ orderId: "cs_1", result: "cancel" });
   WebBrowser.openAuthSessionAsync.mockResolvedValueOnce({ type: "dismiss" });
   expect(await startCheckout({ restaurant, user, items, name: "Ann", phone: "07700900123", fetchImpl: okFetch() })).toEqual({ orderId: "cs_1", result: "dismissed" });
