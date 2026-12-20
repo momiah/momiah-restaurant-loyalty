@@ -1,0 +1,16 @@
+{
+  "slug": "taco-monster",
+  "name": "Taco Monster",
+  "appId": "tacomonster",
+  "version": "1.0.0",
+  "colors": {
+    "primary": "#ffc800",
+    "background": "#ffffff",
+    "splashBackground": "#1d1f20",
+    "iconBackground": "#1d1f20"
+  },
+  "eas": {
+    "owner": null,
+    "projectId": null
+  }
+}
