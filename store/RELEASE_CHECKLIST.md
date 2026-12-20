@@ -9,7 +9,7 @@ Tick these off top to bottom. ☐ = you, 🤖 = Claude (in a PR, with you approv
 - [ ] Merge **restaurant-site#49** `deleteMyAccount`
 - [ ] ☐ Approve the deploy: `firebase deploy --only functions:deleteMyAccount`
 - [ ] Merge **#8** in-app Delete account (only once #49 is live)
-- [ ] 🤖 menudock-admin PR: privacy, support and delete-account pages (needs access to that repo)
+- [ ] Merge **menudock-admin#8** privacy, support and delete-account pages, then ☐ fill in the `[brackets]` in `src/apps/legal.js` after legal review and deploy
 - [ ] ☐ Solicitor reviews `store/legal/` and the answers in `store/taco-monster/PRIVACY_ANSWERS.md`
 - [ ] Nice to have before review: a "Forgot password?" link on sign-in (there isn't one yet)
 
