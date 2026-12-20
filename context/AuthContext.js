@@ -17,6 +17,7 @@ import { httpsCallable } from "firebase/functions";
 import { auth, functions } from "../config/firebase";
 import { useRestaurant } from "./RestaurantContext";
 import { customerRef, ensureCustomer } from "../lib/points";
+import { deleteAccount as deleteAccountOnServer } from "../lib/account";
 
 const AuthContext = createContext(null);
 
@@ -98,6 +99,8 @@ export function AuthProvider({ children }) {
     return cred;
   };
   const signOutUser = () => signOut(auth);
+  // Signs out once deleted, which takes the app back to the sign-in screen.
+  const deleteAccount = (password) => deleteAccountOnServer({ user, password, restaurantId });
 
   return (
     <AuthContext.Provider
@@ -109,6 +112,7 @@ export function AuthProvider({ children }) {
         signIn,
         signUp,
         signOutUser,
+        deleteAccount,
         checkVerified,
         resendVerification,
         claimPoints,

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "../config/firebase";
 import VerifyEmailBanner from "../components/VerifyEmailBanner";
+import DeleteAccount from "../components/DeleteAccount";
 import styled from "styled-components/native";
 import Header from "../components/Header";
 import { useAuth } from "../context/AuthContext";
@@ -10,7 +11,7 @@ import { num } from "../lib/format";
 import { REWARD_TIERS, nextReward, pointsPerPound } from "../lib/points";
 
 export default function Account({ onMenu }) {
-  const { user, profile, signOutUser } = useAuth();
+  const { user, profile, signOutUser, deleteAccount } = useAuth();
   const { restaurant } = useRestaurant();
 
   const points = profile?.points || 0;
@@ -77,6 +78,7 @@ export default function Account({ onMenu }) {
         </Note>
 
         <SignOut onPress={signOutUser}><SignOutTxt>Sign out</SignOutTxt></SignOut>
+        <DeleteAccount restaurantName={restaurant?.name || "rewards"} email={user?.email} onDelete={deleteAccount} />
       </Body>
     </Wrap>
   );
