@@ -1,0 +1,47 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false }
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "channel": "production",
+      "autoIncrement": true,
+      "android": { "buildType": "app-bundle" }
+    },
+
+    "taco-monster-development": {
+      "extends": "development",
+      "env": { "APP_RESTAURANT": "taco-monster" }
+    },
+    "taco-monster-preview": {
+      "extends": "preview",
+      "env": { "APP_RESTAURANT": "taco-monster" }
+    },
+    "taco-monster-production": {
+      "extends": "production",
+      "env": { "APP_RESTAURANT": "taco-monster" }
+    }
+  },
+  "submit": {
+    "taco-monster-production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {}
+    }
+  }
+}
